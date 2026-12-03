@@ -14968,7 +14968,7 @@ window.requestIdleCallback?.(prepareCardBackArt);
     S.over = true; S.winner = winner; S.phase = 'over';
     const mine = S.mode === 'net' && S.role === 'guest' ? 'B' : 'A';
     const win = winner === mine;
-    S.log.push({ text: win ? '对局结束 · 我方取胜。' : '对局结束 · 我方落败。', cls: win ? 'win' : 'lose' });
+    S.log.push({ text: '对局结束。', cls: 'hl' });
     if (S.mode === 'ai') { if (win) bt.ai.win++; else bt.ai.lose++; btSave(); }
     else if (S.role === 'host') { if (win) bt.records.win++; else bt.records.lose++; btSave(); }
     if (S.tag && bt.records.teams[S.tag]) {
@@ -15106,7 +15106,14 @@ window.requestIdleCallback?.(prepareCardBackArt);
           else if (S.phase === 'switch' && S.need === 'B') submit(o.c, 'B');
         }
       } else if (o.t === 'state') {
-        if (this.role === 'guest') { view = o.v; renderArena(); }
+        if (this.role === 'guest') {
+          view = o.v; renderArena();
+          if (o.v.over && S && !S.recorded) {
+            S.recorded = true;
+            if (o.v.winner === 'mine') bt.records.win++; else if (o.v.winner === 'foe') bt.records.lose++;
+            btSave();
+          }
+        }
       } else if (o.t === 'rematch') {
         if (this.role === 'host') this._remoteRematch = true;
         btToast('对手想再来一局');
