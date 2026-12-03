@@ -1487,6 +1487,9 @@ dialog.bt-view.bt-fighting #btArena{display:flex}
 .bt-log{flex:1 1 auto!important;max-height:none!important;min-height:104px}
 #btMineTeam{margin-top:0!important}
 
+.bt-vs{margin:auto;font-size:30px;letter-spacing:.22em;color:#ffffff12;font-weight:900;text-align:center;padding:8px 0}
+.bt-log{flex:0 0 auto!important;height:clamp(112px,20vh,168px);max-height:none!important}
+
 </style>
 </head>
 <body>
@@ -15604,6 +15607,7 @@ window.requestIdleCallback?.(prepareCardBackArt);
     <div class="bt-sidename" id="btFoeName">对手</div>
     <div id="btFoeTeam" class="bt-team"></div>
     <ul id="btLog" class="bt-log"></ul>
+    <div class="bt-vs" aria-hidden="true">VS</div>
     <div id="btMineTeam" class="bt-team"></div>
     <div class="bt-sidename" id="btMineName">我方</div>
     <div id="btCmd" class="bt-cmd"></div>
