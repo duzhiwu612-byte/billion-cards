@@ -14836,8 +14836,8 @@ window.requestIdleCallback?.(prepareCardBackArt);
     if (!t) { btEnd(me ? 'win' : 'lose'); return; }
     btTickBuffs(u);
     // 复活/补位提示
-    if (me && u.energy >= 100 && !B.wait) { B.wait = true; btSkillMenu(u); btRenderArena(); return; }
-    const kind = me ? 'basic' : btChooseAI(u);
+    if (me && u.energy >= 100 && !B.wait && !B.auto) { B.wait = true; btSkillMenu(u); btRenderArena(); return; }
+    const kind = me && !B.auto ? 'basic' : btChooseAI(u);
     btUse(u, t, kind);
     // 回血
     if (u.hp > 0 && u.regen > 0) u.hp = Math.min(u.maxHp, Math.round(u.hp + u.regen));
@@ -14865,7 +14865,8 @@ window.requestIdleCallback?.(prepareCardBackArt);
     if (!B || B.over) return;
     B.over = true; clearTimeout(btTimer);
     const win = result === 'win';
-    bt.records.attack[win ? 'w' : 'l']++;
+    const bucket = B.mode === 'defense' ? bt.records.defense : bt.records.attack;
+    bucket[win ? 'w' : 'l']++;
     if (B.foeTag && bt.records.teams[B.foeTag]) {
       const rec = bt.records.teams[B.foeTag];
       rec[win ? 'l' : 'w']++;
@@ -14878,8 +14879,8 @@ window.requestIdleCallback?.(prepareCardBackArt);
         <b>${win ? '胜利' : '战败'}</b>
         <p>${win ? '对手三张卡全部倒下。' : '我方三张卡全部倒下。'}</p>
         <div class="bt-resstats">
-          <span>进攻战绩 <b>${bt.records.attack.w}</b> 胜 <b>${bt.records.attack.l}</b> 负</span>
-          <span>胜率 <b>${btRate(bt.records.attack)}</b></span>
+          <span>${B.mode === 'defense' ? '防守' : '进攻'}战绩 <b>${bucket.w}</b> 胜 <b>${bucket.l}</b> 负</span>
+          <span>胜率 <b>${btRate(bucket)}</b></span>
         </div>
         <div class="bt-resbtns">
           <button type="button" class="claim" data-bt="again">再战一场</button>
@@ -15013,6 +15014,7 @@ window.requestIdleCallback?.(prepareCardBackArt);
       </div>
       <h3 class="bt-h3">队伍榜 <small>胜场 → 胜率</small></h3>
       ${teams.length ? `<ol class="bt-board">${teams.map((t, i) => `<li><i>${i + 1}</i><b>${btEsc(t.name || t.code.slice(0, 12))}</b><span>${t.w} 胜 ${t.l} 负 · ${btRate(t)}</span></li>`).join('')}</ol>` : '<p class="bt-empty">挑战过的队伍会出现在这里。</p>'}
+      <button type="button" class="claim ghost bt-wide" data-bt="defense">防守演练 · 用当前队伍自动迎战</button>
       <p class="bt-hint">战绩保存在本机浏览器；跨设备同步需要服务器，见规则说明。</p>`;
   }
   const btEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15080,6 +15082,12 @@ window.requestIdleCallback?.(prepareCardBackArt);
       if (bt.team.length < 3) { btToast('先在「队伍」里选满 3 张卡'); return; }
       const en = btEnemy(bt.diff);
       btStart(bt.diff, en.units, '');
+    }
+    else if (act === 'defense') {
+      if (bt.team.length < 3) { btToast('先在「队伍」里选满 3 张卡'); return; }
+      const en = btEnemy('normal');
+      btStart('normal', en.units, '');
+      if (B) { B.auto = true; B.mode = 'defense'; btLog('防守演练开始（自动战斗）。', 'hl'); }
     }
     else if (act === 'speed') { bt.speed = bt.speed === 1 ? 2 : bt.speed === 2 ? 4 : 1; btSave(); byId('btSpeed').textContent = '×' + bt.speed; }
     else if (act === 'quit') { clearTimeout(btTimer); B = null; byId('btArena').hidden = true; byId('btSetup').hidden = false; btPane('fight'); }
